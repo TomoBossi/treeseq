@@ -6,7 +6,7 @@ let constants = {
 		monofonto: null
 	},
 	colors: {
-		bg: [20],
+		bg: 20,
 		button: {
 			fill: [60],
 			fillHover: [100],
@@ -27,6 +27,11 @@ let globals = {
 	tree: null,
 	gui: {
 		cursor: "default",
+		tree: {
+			leafSeparation: 20,
+			xScale: 1,
+			yScale: 1
+		},
 		buttons: {
 			loadSeqs: {
 				label: "1.Load FASTA Alignment",

@@ -13,7 +13,31 @@ function draw() {
 	cursor(globals.gui.cursor);
 	resetCursor();
 	background(constants.colors.bg);
+	if (globals.tree) {
+		drawTree(globals.tree.root, {x: 0.1*width, y: height/2});
+	}
 	drawButtons();
+}
+
+
+function drawTree(node, pos) {
+	stroke(255);
+	strokeWeight(1);
+	const scale = globals.gui.tree.yScale*globals.gui.tree.leafSeparation;
+	if (node.childEdges.length > 0) {
+		const y1 = pos.y - (node.position - node.childEdges[0].node.position)*scale;
+		const y2 = pos.y + (node.childEdges[node.childEdges.length - 1].node.position - node.position)*scale;
+		line(pos.x, y1, pos.x, y2);
+		for (let edge of node.childEdges) {
+			const childY = pos.y - (node.position - edge.node.position)*scale;
+			const childX = pos.x + edge.length*globals.gui.tree.xScale;
+			stroke(constants.colors.bg + (255-constants.colors.bg)*edge.support)
+			line(pos.x, childY, childX, childY);
+			drawTree(edge.node, {x: childX, y: childY});
+		}
+	} else {
+		ellipse(pos.x, pos.y, 10*globals.gui.tree.yScale, 10*globals.gui.tree.yScale);
+	}
 }
 
 function drawButtons() {
@@ -23,6 +47,7 @@ function drawButtons() {
 
 function drawButton(button) {
 	strokeWeight(1);
+	textAlign(LEFT);
 	if (button.enabled) {
 		fill(constants.colors.button.fill);
 		stroke(constants.colors.button.stroke);

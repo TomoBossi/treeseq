@@ -1,27 +1,53 @@
 class Node {
-	constructor(label, value, edges=[], isRoot=false) {
+	constructor(label, length, childEdges=[], parentEdge=null) {
 		this.label = label;
-		this.value = value;
-		this.edges = edges;
-		this.isRoot = false;
+		this.length = length;
+		this.childEdges = childEdges;
+		this.parentEdge = parentEdge;
+		this.position = undefined;
+	}
+
+	isRoot() {
+		return parent === null;
 	}
 
 	isLeaf() {
-		return this.edges.length === 0
+		return this.childEdges.length === 0
+	}
+
+	size() {
+		if (this.childEdges.length > 0) {
+			return this.childEdges.reduce((acc, edge) => acc + edge.node.size(), 0);
+		}
+		return 1;
+	}
+
+	maxEdgeLength() {
+		if (this.childEdges.length > 0) {
+			return this.childEdges.reduce((acc, edge) => max(acc, edge.length + edge.node.maxEdgeLength()), 0);
+		}
+		return 0;
+	}
+
+	lengthToRoot() {
+		if (!this.isRoot()) {
+			return this.parentEdge.length + this.parentEdge.node.lengthToRoot();
+		}
+		return 0;
 	}
 }
 
 class Edge {
-	constructor(node, value, support=1.) {
+	constructor(node, length, support=1.) {
 		this.node = node;
-		this.value = value;
+		this.length = length;
 		this.support = support;
 	}
 }
 
 class Tree {
 	constructor(root) {
-		root.isRoot = true;
+		root.parentEdge = null;
 		this.root = root;
 	}
 
@@ -58,7 +84,9 @@ class Tree {
 			if (nwk[i] === '(') {
 				while (nwk[i] !== ')') {
 					i++;
-					node.edges.push(parseSubtree());
+					let childEdge = parseSubtree();
+					childEdge.node.parentEdge = new Edge(node, childEdge.length, childEdge.support);
+					node.childEdges.push(childEdge);
 					skipWhitespace();
 				}
 				i++;
@@ -69,15 +97,21 @@ class Tree {
 				for (let seq of globals.sequences) {
 					if (seq.headerStartsWith(label)) {
 						node.label = seq.header;
-						node.value = seq;
+						node.length = seq;
 						break;
 					}
 				}
+				node.position = position;
+				position++;
+			} else {
+				const firstChildPosition = node.childEdges[0].node.position;
+				node.position = firstChildPosition + node.childEdges.reduce((acc, edge) => acc + edge.node.position-firstChildPosition, 0)/node.childEdges.length;
 			}
 			return new Edge(node, length, support || 1.0);
 		}
 	
 		let i = 0;
+		let position = 0;
 		return new Tree(parseSubtree().node);
 	}
 }
@@ -85,6 +119,10 @@ class Tree {
 function loadTree(file) {
 	loadFile(file, (e) => {
 		globals.tree = Tree.fromNewick(e.target.result);
+		const maxHeight = 0.8*height;
+		const realScale = globals.tree.root.size()*globals.gui.tree.leafSeparation;
+		globals.gui.tree.yScale = realScale > maxHeight ? maxHeight/realScale : 1;
+		globals.gui.tree.xScale = 0.8*width/globals.tree.root.maxEdgeLength();
 		globals.gui.buttons.loadTree.filename = file.name;
 		console.log("loaded tree");
 	});
