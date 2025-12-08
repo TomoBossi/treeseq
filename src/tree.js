@@ -1,10 +1,11 @@
 document.getElementById(globals.treeFileId).addEventListener("change", loadTree);
 
 class Node {
-	constructor(label, value, edges=[]) {
+	constructor(label, value, edges=[], isRoot=false) {
 		this.label = label;
 		this.value = value;
 		this.edges = edges;
+		this.isRoot = false;
 	}
 
 	isLeaf() {
@@ -22,12 +23,11 @@ class Edge {
 
 class Tree {
 	constructor(root) {
+		root.isRoot = true;
 		this.root = root;
 	}
 
-	static fromNewick(nwk) {
-		let i = 0;
-	
+	static fromNewick(nwk) { // (A:0.1,B:0.2,(C:0.3,D:0.4):0.5); distances and leaf names
 		function skipWhitespace() {
 			while (i < nwk.length && [" ", "\n", "\r", "\t"].includes(nwk[i])) i++;
 		}
@@ -70,14 +70,16 @@ class Tree {
 				node.label = label;
 				for (let seq of globals.sequences) {
 					if (seq.headerStartsWith(label)) {
+						node.label = seq.header;
 						node.value = seq;
 						break;
 					}
 				}
 			}
-			return new Edge(node, length, support || 1);
+			return new Edge(node, length, support || 1.0);
 		}
 	
+		let i = 0;
 		return new Tree(parseSubtree().node);
 	}
 }
