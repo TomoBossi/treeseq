@@ -1,5 +1,3 @@
-document.getElementById(globals.sequencesFileId).addEventListener("change", loadSeqs);
-
 class Sequence {
 	constructor(header, alignment) {
 		this.header = header;
@@ -12,8 +10,8 @@ class Sequence {
 	}
 }
 
-function loadSeqs(e) {
-	loadFile(e, (e) => {
+function loadSeqs(file) {
+	loadFile(file, (e) => {
 		globals.sequences = [];
 		const content = e.target.result;
 		const entries = content.split(">");
@@ -23,6 +21,9 @@ function loadSeqs(e) {
 			const header = lines[0];
 			const alignment = lines.slice(1).join("");
 			globals.sequences.push(new Sequence(header, alignment));
+			globals.gui.buttons.loadSeqs.filename = file.name;
+			globals.gui.buttons.loadTree.enabled = true;
+			globals.gui.buttons.loadTree.input.elt.hidden = false;
 		}
 		console.log("loaded sequences:", globals.sequences.length);
 	});

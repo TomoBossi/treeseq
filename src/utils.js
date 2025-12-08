@@ -1,11 +1,91 @@
+let constants = {
+	isMobile: window.navigator.userAgent.match(/Android/i) || window.navigator.userAgent.match(/webOS/i) || window.navigator.userAgent.match(/iPhone/i) || window.navigator.userAgent.match(/iPad/i) || window.navigator.userAgent.match(/iPod/i) || window.navigator.userAgent.match(/BlackBerry/i) || window.navigator.userAgent.match(/Windows Phone/i) || window.navigator.userAgent.match(/IEMobile/i) || window.navigator.userAgent.match(/Opera Mini/i),
+	fonts: {
+		julia: null,
+		alatsi: null,
+		monofonto: null
+	},
+	colors: {
+		bg: [20],
+		button: {
+			fill: [60],
+			fillHover: [100],
+			fillDisabled: [40],
+			stroke: [100],
+			strokeHover: [200],
+			strokeDisabled: [90],
+			fontFill: [230],
+			fontFillDisabled: [150]
+		}
+	}
+};
+
+let globals = {
+	sequencesFileId: "seqs",
+	treeFileId: "tree",
+	sequences: [],
+	tree: null,
+	gui: {
+		cursor: "default",
+		buttons: {
+			loadSeqs: {
+				label: "1.Load FASTA Alignment",
+				input: null,
+				filename: "",
+				pos: {x: 10, y: 10},
+				size: {x: 160, y: 20},
+				accept: ".fasta, .fas, .fa, .aln, .txt",
+				enabled: true
+			},
+			loadTree: {
+				label: "2.Load Newick Tree",
+				input: null,
+				filename: "",
+				pos: {x: 10, y: 40},
+				size: {x: 160, y: 20},
+				accept: ".newick, .nwk, .tree, .txt",
+				enabled: false
+			}
+		}
+	}
+};
+
 function windowResized() {
 	resizeCanvas(windowWidth, windowHeight);
 }
 
-function loadFile(e, onload) {
-	const file = e.target.files[0];
-	if (!file) return;
+function loadFile(file, onload) {
 	const reader = new FileReader();
 	reader.onload = onload;
-	reader.readAsText(file);
+	reader.readAsText(file.file);
+}
+
+function initLoader(button, handler) {
+	let input = createFileInput(handler);
+	input.elt.accept = button.accept;
+	input.elt.style.opacity = 0;
+	input.elt.style.pointerEvents = "auto";
+	input.elt.style.cursor = "pointer";
+	input.elt.hidden = !button.enabled;
+	input.size(button.size.x, button.size.y);
+	input.position(button.pos.x, button.pos.y);
+	button.input = input;
+}
+
+function mouseIn(pos, size, mode="CORNER") {
+	switch (mode) {
+		case "CORNER":
+			return (
+				mouseX > pos.x && 
+				mouseX < pos.x + size.x &&
+				mouseY > pos.y &&
+				mouseY < pos.y + size.y
+			);
+		default:
+			return false;
+	}
+}
+
+function resetCursor() {
+	globals.gui.cursor = "default";
 }

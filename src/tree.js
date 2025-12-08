@@ -1,5 +1,3 @@
-document.getElementById(globals.treeFileId).addEventListener("change", loadTree);
-
 class Node {
 	constructor(label, value, edges=[], isRoot=false) {
 		this.label = label;
@@ -84,9 +82,10 @@ class Tree {
 	}
 }
 
-function loadTree(e) {
-	loadFile(e, (e) => {
+function loadTree(file) {
+	loadFile(file, (e) => {
 		globals.tree = Tree.fromNewick(e.target.result);
+		globals.gui.buttons.loadTree.filename = file.name;
 		console.log("loaded tree");
 	});
 }
