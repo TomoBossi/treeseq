@@ -2,9 +2,9 @@ async function setup() {
 	createCanvas(windowWidth, windowHeight);
 	frameRate(60);
 	smooth();
-	constants.fonts.julia = await loadFont("assets/fonts/JuliaMonoRegular.ttf");
-	constants.fonts.alatsi = await loadFont("assets/fonts/AlatsiRegular.ttf");
-	constants.fonts.monofonto = await loadFont("assets/fonts/Monofonto.otf");
+	globals.gui.fonts.julia = await loadFont("assets/fonts/JuliaMonoRegular.ttf");
+	globals.gui.fonts.alatsi = await loadFont("assets/fonts/AlatsiRegular.ttf");
+	globals.gui.fonts.monofonto = await loadFont("assets/fonts/Monofonto.otf");
 	initLoader(globals.gui.buttons.loadSeqs, loadSeqs);
 	initLoader(globals.gui.buttons.loadTree, loadTree);
 }
@@ -12,13 +12,16 @@ async function setup() {
 function draw() {
 	cursor(globals.gui.cursor);
 	resetCursor();
-	background(constants.colors.bg);
+	background(globals.gui.colors.bg);
 	if (globals.tree) {
 		drawTree(globals.tree.root, {x: 0.1*width, y: height/2});
 	}
 	drawButtons();
 }
 
+function windowResized() {
+	resizeCanvas(windowWidth, windowHeight);
+}
 
 function drawTree(node, pos) {
 	stroke(255);
@@ -31,12 +34,12 @@ function drawTree(node, pos) {
 		for (let edge of node.childEdges) {
 			const childY = pos.y - (node.position - edge.node.position)*scale;
 			const childX = pos.x + edge.length*globals.gui.tree.xScale;
-			stroke(constants.colors.bg + (255-constants.colors.bg)*edge.support)
+			stroke(globals.gui.colors.bg + (255-globals.gui.colors.bg)*edge.support)
 			line(pos.x, childY, childX, childY);
 			drawTree(edge.node, {x: childX, y: childY});
 		}
 	} else {
-		ellipse(pos.x, pos.y, 10*globals.gui.tree.yScale, 10*globals.gui.tree.yScale);
+		ellipse(pos.x, pos.y, 10*globals.gui.tree.yScale);
 	}
 }
 
@@ -48,27 +51,27 @@ function drawButtons() {
 function drawButton(button) {
 	strokeWeight(1);
 	textAlign(LEFT);
+	textFont(globals.gui.fonts.julia);
+	textSize(button.size.y/1.75);
 	if (button.enabled) {
-		fill(constants.colors.button.fill);
-		stroke(constants.colors.button.stroke);
+		fill(globals.gui.colors.button.fill);
+		stroke(globals.gui.colors.button.stroke);
 		if (mouseIn(button.pos, button.size)) {
-			fill(constants.colors.button.fillHover);
-			stroke(constants.colors.button.strokeHover);
+			fill(globals.gui.colors.button.fillHover);
+			stroke(globals.gui.colors.button.strokeHover);
 		}
 	} else {
-		fill(constants.colors.button.fillDisabled);
-		stroke(constants.colors.button.strokeDisabled);
+		fill(globals.gui.colors.button.fillDisabled);
+		stroke(globals.gui.colors.button.strokeDisabled);
 	}
 	rect(button.pos.x, button.pos.y, button.size.x, button.size.y);
 	noStroke();
-	textFont(constants.fonts.julia);
-	textSize(button.size.y/1.75);
 	if (button.enabled) {
-		fill(constants.colors.button.fontFill);
+		fill(globals.gui.colors.button.fontFill);
 	} else {
-		fill(constants.colors.button.fontFillDisabled);
+		fill(globals.gui.colors.button.fontFillDisabled);
 	}
 	text(button.label, button.pos.x + 5, button.pos.y + button.size.y/1.375)
-	fill(constants.colors.button.fontFillDisabled);
+	fill(globals.gui.colors.button.fontFillDisabled);
 	text(button.filename, button.pos.x + button.size.x + 5, button.pos.y + button.size.y/1.375)
 }

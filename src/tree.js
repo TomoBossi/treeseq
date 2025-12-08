@@ -124,6 +124,5 @@ function loadTree(file) {
 		globals.gui.tree.yScale = realScale > maxHeight ? maxHeight/realScale : 1;
 		globals.gui.tree.xScale = 0.8*width/globals.tree.root.maxEdgeLength();
 		globals.gui.buttons.loadTree.filename = file.name;
-		console.log("loaded tree");
 	});
 }

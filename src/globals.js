@@ -1,25 +1,3 @@
-let constants = {
-	isMobile: window.navigator.userAgent.match(/Android/i) || window.navigator.userAgent.match(/webOS/i) || window.navigator.userAgent.match(/iPhone/i) || window.navigator.userAgent.match(/iPad/i) || window.navigator.userAgent.match(/iPod/i) || window.navigator.userAgent.match(/BlackBerry/i) || window.navigator.userAgent.match(/Windows Phone/i) || window.navigator.userAgent.match(/IEMobile/i) || window.navigator.userAgent.match(/Opera Mini/i),
-	fonts: {
-		julia: null,
-		alatsi: null,
-		monofonto: null
-	},
-	colors: {
-		bg: 20,
-		button: {
-			fill: [60],
-			fillHover: [100],
-			fillDisabled: [40],
-			stroke: [100],
-			strokeHover: [200],
-			strokeDisabled: [90],
-			fontFill: [230],
-			fontFillDisabled: [150]
-		}
-	}
-};
-
 let globals = {
 	sequencesFileId: "seqs",
 	treeFileId: "tree",
@@ -51,13 +29,28 @@ let globals = {
 				accept: ".newick, .nwk, .tree, .txt",
 				enabled: false
 			}
-		}
+		},
+		fonts: {
+			julia: null,
+			alatsi: null,
+			monofonto: null
+		},
+		colors: {
+			bg: 20,
+			button: {
+				fill: [60],
+				fillHover: [100],
+				fillDisabled: [40],
+				stroke: [100],
+				strokeHover: [200],
+				strokeDisabled: [90],
+				fontFill: [230],
+				fontFillDisabled: [150]
+			}
+		},
+		isMobile: window.navigator.userAgent.match(/Android/i) || window.navigator.userAgent.match(/webOS/i) || window.navigator.userAgent.match(/iPhone/i) || window.navigator.userAgent.match(/iPad/i) || window.navigator.userAgent.match(/iPod/i) || window.navigator.userAgent.match(/BlackBerry/i) || window.navigator.userAgent.match(/Windows Phone/i) || window.navigator.userAgent.match(/IEMobile/i) || window.navigator.userAgent.match(/Opera Mini/i), 
 	}
 };
-
-function windowResized() {
-	resizeCanvas(windowWidth, windowHeight);
-}
 
 function loadFile(file, onload) {
 	const reader = new FileReader();

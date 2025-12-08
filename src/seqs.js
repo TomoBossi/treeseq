@@ -25,6 +25,5 @@ function loadSeqs(file) {
 			globals.gui.buttons.loadTree.enabled = true;
 			globals.gui.buttons.loadTree.input.elt.hidden = false;
 		}
-		console.log("loaded sequences:", globals.sequences.length);
 	});
 }
