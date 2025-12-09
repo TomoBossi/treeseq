@@ -23,7 +23,8 @@ let globals = {
 		tree: {
 			leafSeparation: 20,
 			xScale: 1,
-			yScale: 1
+			yScale: 1,
+			xScaleReference: 1
 		},
 		buttons: {
 			fileInput: {
@@ -116,8 +117,9 @@ function resetCursor() {
 }
 
 function recenter() {
+	resetTreeScale();
 	globals.gui.nav.zoom = 1.0;
-	globals.gui.nav.pan.pos.x = 0;
-	globals.gui.nav.pan.pos.y = 0;
+	globals.gui.nav.pan.pos.x = globals.gui.nav.pan.reference.x;
+	globals.gui.nav.pan.pos.y = globals.gui.nav.pan.reference.y;
 	globals.gui.buttons.interaction.recenter.enabled = false;
 }

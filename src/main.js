@@ -1,5 +1,7 @@
 p5.disableFriendlyErrors = true;
-document.addEventListener("contextmenu", (e) => e.preventDefault());
+document.addEventListener("contextmenu", (e) => e.preventDefault(), {passive: false});
+document.addEventListener("keydown", (e) => e.ctrlKey && e.preventDefault(), {passive: false});
+document.addEventListener("wheel", (e) => e.preventDefault(), {passive: false});
 
 async function setup() {
 	createCanvas(windowWidth, windowHeight);
@@ -16,6 +18,7 @@ function draw() {
 	resetCursor();
 	updatePan();
 	updateZoom();
+	updateXScale();
 	background(globals.gui.colors.bg);
 	drawTree();
 	drawButtons();
@@ -29,7 +32,9 @@ function windowResized() {
 
 function drawTree() {
 	if (globals.tree) {
-		drawSubTree(globals.tree.root, {x: width/2+globals.gui.nav.pan.pos.x*globals.gui.nav.zoom, y: height/2+globals.gui.nav.pan.pos.y*globals.gui.nav.zoom});
+		const x = width/2 + globals.gui.nav.pan.pos.x*globals.gui.nav.zoom;
+		const y = height/2 + globals.gui.nav.pan.pos.y*globals.gui.nav.zoom;
+		drawSubTree(globals.tree.root, {x, y});
 	}
 }
 
@@ -37,13 +42,16 @@ function drawSubTree(node, pos) {
 	stroke(255);
 	strokeWeight(1);
 	const scale = globals.gui.nav.zoom*globals.gui.tree.yScale*globals.gui.tree.leafSeparation;
+	if (node.isRoot()) {
+		pos.y += scale*(node.position - node.size()/2);
+	}
 	if (node.childEdges.length > 0) {
 		const y1 = pos.y - (node.position - node.childEdges[0].node.position)*scale;
 		const y2 = pos.y + (node.childEdges[node.childEdges.length - 1].node.position - node.position)*scale;
 		line(pos.x, y1, pos.x, y2);
 		for (let edge of node.childEdges) {
 			const childY = pos.y - (node.position - edge.node.position)*scale;
-			const childX = pos.x + edge.length*globals.gui.tree.xScale*globals.gui.nav.zoom;
+			const childX = pos.x + edge.length*globals.gui.nav.zoom*globals.gui.tree.xScale;
 			stroke(globals.gui.colors.bg + (255-globals.gui.colors.bg)*edge.support);
 			line(pos.x, childY, childX, childY);
 			drawSubTree(edge.node, {x: childX, y: childY});
@@ -117,7 +125,10 @@ function updatePan() {
 			globals.gui.nav.pan.pos.x += (mouseX - pmouseX)/globals.gui.nav.zoom;
 			globals.gui.nav.pan.pos.y += (mouseY - pmouseY)/globals.gui.nav.zoom;
 		}
-		globals.gui.buttons.interaction.recenter.enabled ||= globals.gui.nav.pan.pos.x !== 0 || globals.gui.nav.pan.pos.y !== 0;
+		globals.gui.buttons.interaction.recenter.enabled ||= (
+			globals.gui.nav.pan.pos.x !== globals.gui.nav.pan.reference.x || 
+			globals.gui.nav.pan.pos.y !== globals.gui.nav.pan.reference.y
+		);
 	}
 }
 
@@ -138,7 +149,7 @@ function keyPressed() {
 }
 
 function updateZoom() {
-	if (globals.tree) {
+	if (globals.tree && !keyIsDown(CONTROL)) {
 		if (keyIsDown("+")) {
 			globals.gui.nav.zoom *= 1.04;
 		}
@@ -149,5 +160,20 @@ function updateZoom() {
 			globals.gui.nav.zoom -= 2*globals.gui.nav.zoom*(mouseY-pmouseY)/height;
 		}
 		globals.gui.buttons.interaction.recenter.enabled ||= globals.gui.nav.zoom !== 1.0;
+	}
+}
+
+function updateXScale() {
+	if (globals.tree && keyIsDown(CONTROL)) {
+		if (keyIsDown("+")) {
+			globals.gui.tree.xScale *= 1 + 0.04/globals.gui.nav.zoom;
+		}
+		if (keyIsDown("-")) {
+			globals.gui.tree.xScale *= 1 - 0.04/globals.gui.nav.zoom;
+		}
+		if (mouseIsPressed && mouseButton.center) {
+			globals.gui.tree.xScale -= 2*globals.gui.tree.xScale*(mouseY-pmouseY)/height/globals.gui.nav.zoom;
+		}
+		globals.gui.buttons.interaction.recenter.enabled ||= globals.gui.tree.xScale !== globals.gui.tree.xScaleReference;
 	}
 }

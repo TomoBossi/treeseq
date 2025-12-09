@@ -8,7 +8,7 @@ class Node {
 	}
 
 	isRoot() {
-		return parent === null;
+		return this.parentEdge === null;
 	}
 
 	isLeaf() {
@@ -118,12 +118,18 @@ class Tree {
 
 function loadTree(file) {
 	loadFile(file, (e) => {
-		recenter();
 		globals.tree = Tree.fromNewick(e.target.result);
-		const maxHeight = 0.8*height;
-		const realScale = globals.tree.root.size()*globals.gui.tree.leafSeparation;
-		globals.gui.tree.yScale = realScale > maxHeight ? maxHeight/realScale : 1;
-		globals.gui.tree.xScale = 0.8*width/globals.tree.root.maxEdgeLength();
 		globals.gui.buttons.fileInput.loadTree.filename = file.name;
+		recenter();
 	});
+}
+
+function resetTreeScale() {
+	const maxHeight = 0.7*height;
+	const realScale = globals.tree.root.size()*globals.gui.tree.leafSeparation;
+	globals.gui.tree.yScale = realScale > maxHeight ? maxHeight/realScale : 1;
+	globals.gui.tree.xScaleReference = 0.9*width/globals.tree.root.maxEdgeLength();
+	globals.gui.tree.xScale = globals.gui.tree.xScaleReference;
+	globals.gui.nav.pan.reference.x = -width/2;
+	globals.gui.nav.pan.reference.y = 0;
 }
