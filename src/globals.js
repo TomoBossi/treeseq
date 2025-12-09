@@ -3,8 +3,18 @@ let globals = {
 	treeFileId: "tree",
 	sequences: [],
 	tree: null,
+	fps: 0,
 	gui: {
 		cursor: "default",
+		nav: {
+			pan: {
+				pos: {
+					x: 0,
+					y: 0
+				},
+				kbSpeed: 10
+			}
+		},
 		tree: {
 			leafSeparation: 20,
 			xScale: 1,

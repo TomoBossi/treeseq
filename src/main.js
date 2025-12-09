@@ -1,6 +1,9 @@
+p5.disableFriendlyErrors = true;
+document.addEventListener("contextmenu", (e) => e.preventDefault());
+
 async function setup() {
 	createCanvas(windowWidth, windowHeight);
-	frameRate(60);
+	frameRate(30);
 	smooth();
 	globals.gui.fonts.julia = await loadFont("assets/fonts/JuliaMonoRegular.ttf");
 	globals.gui.fonts.alatsi = await loadFont("assets/fonts/AlatsiRegular.ttf");
@@ -12,11 +15,12 @@ async function setup() {
 function draw() {
 	cursor(globals.gui.cursor);
 	resetCursor();
+	updatePan();
 	background(globals.gui.colors.bg);
-	if (globals.tree) {
-		drawTree(globals.tree.root, {x: 0.1*width, y: height/2});
-	}
+	if (globals.tree) drawTree(globals.tree.root, {x: 0.1*width+globals.gui.nav.pan.pos.x, y: height/2+globals.gui.nav.pan.pos.y});
 	drawButtons();
+	drawFps();
+	if (frameCount%10 === 0) globals.fps = frameRate();
 }
 
 function windowResized() {
@@ -38,8 +42,6 @@ function drawTree(node, pos) {
 			line(pos.x, childY, childX, childY);
 			drawTree(edge.node, {x: childX, y: childY});
 		}
-	} else {
-		ellipse(pos.x, pos.y, 10*globals.gui.tree.yScale);
 	}
 }
 
@@ -74,4 +76,33 @@ function drawButton(button) {
 	text(button.label, button.pos.x + 5, button.pos.y + button.size.y/1.375)
 	fill(globals.gui.colors.button.fontFillDisabled);
 	text(button.filename, button.pos.x + button.size.x + 5, button.pos.y + button.size.y/1.375)
+}
+
+function drawFps() {
+	fill(100);
+	noStroke();
+	textSize(12);
+	textAlign(RIGHT);
+	textFont(globals.gui.fonts.julia);
+	text(`FPS: ${round(globals.fps)}`, width - 10, 20)
+}
+
+function updatePan() {
+  if (keyIsDown(RIGHT_ARROW) || keyIsDown(68)) {
+    globals.gui.nav.pan.pos.x -= globals.gui.nav.pan.kbSpeed;
+  } 
+	if (keyIsDown(LEFT_ARROW) || keyIsDown(65)) {
+    globals.gui.nav.pan.pos.x += globals.gui.nav.pan.kbSpeed;
+  } 
+	if (keyIsDown(UP_ARROW) || keyIsDown(87)) {
+    globals.gui.nav.pan.pos.y += globals.gui.nav.pan.kbSpeed;
+  } 
+	if (keyIsDown(DOWN_ARROW) || keyIsDown(83)) {
+    globals.gui.nav.pan.pos.y -= globals.gui.nav.pan.kbSpeed;
+  }
+  
+  if (mouseIsPressed && mouseButton.right) {
+		globals.gui.nav.pan.pos.x += mouseX - pmouseX;
+		globals.gui.nav.pan.pos.y += mouseY - pmouseY;
+  }
 }
