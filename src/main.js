@@ -123,6 +123,7 @@ function updatePan() {
 			globals.gui.nav.pan.pos.x -= globals.gui.nav.pan.kbSpeed/globals.gui.nav.zoom;
 		}
 		if (mouseIsPressed && mouseButton.right) {
+			cursor("grab")
 			globals.gui.nav.pan.pos.x += (mouseX - pmouseX)/globals.gui.nav.zoom;
 			globals.gui.nav.pan.pos.y += (mouseY - pmouseY)/globals.gui.nav.zoom;
 		}
@@ -158,6 +159,7 @@ function updateZoom() {
 			globals.gui.nav.zoom *= 0.96;
 		}
 		if (mouseIsPressed && mouseButton.center) {
+			cursor(mouseY-pmouseY < 0 ? "zoom-in" : "zoom-out");
 			globals.gui.nav.zoom -= 2*globals.gui.nav.zoom*(mouseY-pmouseY)/height;
 		}
 		globals.gui.buttons.interaction.recenter.enabled ||= globals.gui.nav.zoom !== 1.0;
@@ -173,6 +175,7 @@ function updateXScale() {
 			globals.gui.tree.xScale *= 1 - 0.04/globals.gui.nav.zoom;
 		}
 		if (mouseIsPressed && mouseButton.center) {
+			cursor(mouseY-pmouseY < 0 ? "zoom-in" : "zoom-out");
 			globals.gui.tree.xScale -= 2*globals.gui.tree.xScale*(mouseY-pmouseY)/height/globals.gui.nav.zoom;
 		}
 		globals.gui.buttons.interaction.recenter.enabled ||= globals.gui.tree.xScale !== globals.gui.tree.xScaleReference;
