@@ -1,6 +1,6 @@
 p5.disableFriendlyErrors = true;
-document.addEventListener("contextmenu", (e) => e.preventDefault(), {passive: false});
 document.addEventListener("keydown", (e) => e.ctrlKey && e.preventDefault(), {passive: false});
+document.addEventListener("contextmenu", (e) => e.preventDefault(), {passive: false});
 document.addEventListener("wheel", (e) => e.preventDefault(), {passive: false});
 
 async function setup() {
@@ -102,9 +102,10 @@ function drawFps() {
 	fill(100);
 	noStroke();
 	textSize(12);
-	textAlign(RIGHT);
+	textAlign(LEFT);
 	textFont(globals.gui.fonts.julia);
-	text(`FPS: ${round(globals.fps)}`, width - 10, 20)
+	const y = globals.gui.buttons.interaction.recenter.pos.y + globals.gui.buttons.interaction.recenter.size.y + 20;
+	text(`FPS: ${round(globals.fps)}`, 10, y);
 }
 
 function updatePan() {
