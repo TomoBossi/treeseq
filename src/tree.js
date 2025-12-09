@@ -130,6 +130,4 @@ function resetTreeScale() {
 	globals.gui.tree.yScale = realScale > maxHeight ? maxHeight/realScale : 1;
 	globals.gui.tree.xScaleReference = 0.9*width/globals.tree.root.maxEdgeLength();
 	globals.gui.tree.xScale = globals.gui.tree.xScaleReference;
-	globals.gui.nav.pan.reference.x = -width/2;
-	globals.gui.nav.pan.reference.y = 0;
 }

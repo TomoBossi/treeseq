@@ -117,9 +117,11 @@ function resetCursor() {
 }
 
 function recenter() {
-	resetTreeScale();
 	globals.gui.nav.zoom = 1.0;
+	globals.gui.nav.pan.reference.x = -width/2;
+	globals.gui.nav.pan.reference.y = 0;
 	globals.gui.nav.pan.pos.x = globals.gui.nav.pan.reference.x;
 	globals.gui.nav.pan.pos.y = globals.gui.nav.pan.reference.y;
 	globals.gui.buttons.interaction.recenter.enabled = false;
+	resetTreeScale();
 }
