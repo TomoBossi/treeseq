@@ -15,8 +15,9 @@ function draw() {
 	cursor(globals.gui.cursor);
 	resetCursor();
 	updatePan();
+	updateZoom();
 	background(globals.gui.colors.bg);
-	if (globals.tree) drawTree(globals.tree.root, {x: 0.1*width+globals.gui.nav.pan.pos.x, y: height/2+globals.gui.nav.pan.pos.y});
+	drawTree();
 	drawButtons();
 	drawFps();
 	if (frameCount%60 === 0) globals.fps = frameRate();
@@ -26,20 +27,26 @@ function windowResized() {
 	resizeCanvas(windowWidth, windowHeight);
 }
 
-function drawTree(node, pos) {
+function drawTree() {
+	if (globals.tree) {
+		drawSubTree(globals.tree.root, {x: width/2+globals.gui.nav.pan.pos.x*globals.gui.nav.zoom, y: height/2+globals.gui.nav.pan.pos.y*globals.gui.nav.zoom});
+	}
+}
+
+function drawSubTree(node, pos) {
 	stroke(255);
 	strokeWeight(1);
-	const scale = globals.gui.tree.yScale*globals.gui.tree.leafSeparation;
+	const scale = globals.gui.nav.zoom*globals.gui.tree.yScale*globals.gui.tree.leafSeparation;
 	if (node.childEdges.length > 0) {
 		const y1 = pos.y - (node.position - node.childEdges[0].node.position)*scale;
 		const y2 = pos.y + (node.childEdges[node.childEdges.length - 1].node.position - node.position)*scale;
 		line(pos.x, y1, pos.x, y2);
 		for (let edge of node.childEdges) {
 			const childY = pos.y - (node.position - edge.node.position)*scale;
-			const childX = pos.x + edge.length*globals.gui.tree.xScale;
-			stroke(globals.gui.colors.bg + (255-globals.gui.colors.bg)*edge.support)
+			const childX = pos.x + edge.length*globals.gui.tree.xScale*globals.gui.nav.zoom;
+			stroke(globals.gui.colors.bg + (255-globals.gui.colors.bg)*edge.support);
 			line(pos.x, childY, childX, childY);
-			drawTree(edge.node, {x: childX, y: childY});
+			drawSubTree(edge.node, {x: childX, y: childY});
 		}
 	}
 }
@@ -95,22 +102,22 @@ function drawFps() {
 function updatePan() {
 	if (globals.tree) {
 		if (keyIsDown(UP_ARROW) || keyIsDown("w")) {
-			globals.gui.nav.pan.pos.y += globals.gui.nav.pan.kbSpeed;
+			globals.gui.nav.pan.pos.y += globals.gui.nav.pan.kbSpeed/globals.gui.nav.zoom;
 		}
 		if (keyIsDown(LEFT_ARROW) || keyIsDown("a")) {
-			globals.gui.nav.pan.pos.x += globals.gui.nav.pan.kbSpeed;
+			globals.gui.nav.pan.pos.x += globals.gui.nav.pan.kbSpeed/globals.gui.nav.zoom;
 		}
 		if (keyIsDown(DOWN_ARROW) || keyIsDown("s")) {
-			globals.gui.nav.pan.pos.y -= globals.gui.nav.pan.kbSpeed;
+			globals.gui.nav.pan.pos.y -= globals.gui.nav.pan.kbSpeed/globals.gui.nav.zoom;
 		}
 		if (keyIsDown(RIGHT_ARROW) || keyIsDown("d")) {
-			globals.gui.nav.pan.pos.x -= globals.gui.nav.pan.kbSpeed;
+			globals.gui.nav.pan.pos.x -= globals.gui.nav.pan.kbSpeed/globals.gui.nav.zoom;
 		}
 		if (mouseIsPressed && mouseButton.right) {
-			globals.gui.nav.pan.pos.x += mouseX - pmouseX;
-			globals.gui.nav.pan.pos.y += mouseY - pmouseY;
+			globals.gui.nav.pan.pos.x += (mouseX - pmouseX)/globals.gui.nav.zoom;
+			globals.gui.nav.pan.pos.y += (mouseY - pmouseY)/globals.gui.nav.zoom;
 		}
-		globals.gui.buttons.interaction.recenter.enabled = globals.gui.nav.pan.pos.x !== 0 || globals.gui.nav.pan.pos.y !== 0;
+		globals.gui.buttons.interaction.recenter.enabled ||= globals.gui.nav.pan.pos.x !== 0 || globals.gui.nav.pan.pos.y !== 0;
 	}
 }
 
@@ -127,5 +134,20 @@ function keyPressed() {
 		if (key === button.shortcut) {
 			button.handler();
 		}
+	}
+}
+
+function updateZoom() {
+	if (globals.tree) {
+		if (keyIsDown("+")) {
+			globals.gui.nav.zoom *= 1.04;
+		}
+		if (keyIsDown("-")) {
+			globals.gui.nav.zoom *= 0.96;
+		}
+		if (mouseIsPressed && mouseButton.center) {
+			globals.gui.nav.zoom -= 2*globals.gui.nav.zoom*(mouseY-pmouseY)/height;
+		}
+		globals.gui.buttons.interaction.recenter.enabled ||= globals.gui.nav.zoom !== 1.0;
 	}
 }

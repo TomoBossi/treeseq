@@ -12,6 +12,10 @@ let globals = {
 					x: 0,
 					y: 0
 				},
+				reference: {
+					x: 0,
+					y: 0
+				},
 				kbSpeed: 10
 			},
 			zoom: 1.0
@@ -115,4 +119,5 @@ function recenter() {
 	globals.gui.nav.zoom = 1.0;
 	globals.gui.nav.pan.pos.x = 0;
 	globals.gui.nav.pan.pos.y = 0;
+	globals.gui.buttons.interaction.recenter.enabled = false;
 }
