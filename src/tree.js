@@ -126,7 +126,7 @@ function loadTree(file) {
 
 function resetTreeScale() {
 	const maxHeight = 0.7*height;
-	const realScale = globals.tree.root.size()*globals.gui.tree.leafSeparation;
+	const realScale = globals.tree.root.size()*globals.gui.tree.yAbs;
 	globals.gui.tree.yScale = realScale > maxHeight ? maxHeight/realScale : 1;
 	globals.gui.tree.xScaleReference = 0.9*width/globals.tree.root.maxEdgeLength();
 	globals.gui.tree.xScale = globals.gui.tree.xScaleReference;

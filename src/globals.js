@@ -21,10 +21,10 @@ let globals = {
 			zoom: 1.0
 		},
 		tree: {
-			leafSeparation: 20,
 			xScale: 1,
+			xScaleReference: 1,
 			yScale: 1,
-			xScaleReference: 1
+			yAbs: 20
 		},
 		buttons: {
 			fileInput: {

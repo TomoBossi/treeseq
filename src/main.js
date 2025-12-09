@@ -41,7 +41,7 @@ function drawTree() {
 function drawSubTree(node, pos) {
 	stroke(255);
 	strokeWeight(1);
-	const scale = globals.gui.nav.zoom*globals.gui.tree.yScale*globals.gui.tree.leafSeparation;
+	const scale = globals.gui.nav.zoom*globals.gui.tree.yScale*globals.gui.tree.yAbs;
 	if (node.isRoot()) {
 		pos.y += scale*(node.position - node.size()/2);
 	}
