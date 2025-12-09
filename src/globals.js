@@ -3,7 +3,7 @@ let globals = {
 	treeFileId: "tree",
 	sequences: [],
 	tree: null,
-	fps: 0,
+	fps: 60,
 	gui: {
 		cursor: "default",
 		nav: {
@@ -68,7 +68,7 @@ function loadFile(file, onload) {
 	reader.readAsText(file.file);
 }
 
-function initLoader(button, handler) {
+function setupFileInputButton(button, handler) {
 	let input = createFileInput(handler);
 	input.elt.accept = button.accept;
 	input.elt.style.opacity = 0;

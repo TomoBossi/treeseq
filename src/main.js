@@ -3,13 +3,12 @@ document.addEventListener("contextmenu", (e) => e.preventDefault());
 
 async function setup() {
 	createCanvas(windowWidth, windowHeight);
-	frameRate(30);
-	smooth();
+	frameRate(globals.fps);
 	globals.gui.fonts.julia = await loadFont("assets/fonts/JuliaMonoRegular.ttf");
 	globals.gui.fonts.alatsi = await loadFont("assets/fonts/AlatsiRegular.ttf");
 	globals.gui.fonts.monofonto = await loadFont("assets/fonts/Monofonto.otf");
-	initLoader(globals.gui.buttons.loadSeqs, loadSeqs);
-	initLoader(globals.gui.buttons.loadTree, loadTree);
+	setupFileInputButton(globals.gui.buttons.loadSeqs, loadSeqs);
+	setupFileInputButton(globals.gui.buttons.loadTree, loadTree);
 }
 
 function draw() {
@@ -20,7 +19,7 @@ function draw() {
 	if (globals.tree) drawTree(globals.tree.root, {x: 0.1*width+globals.gui.nav.pan.pos.x, y: height/2+globals.gui.nav.pan.pos.y});
 	drawButtons();
 	drawFps();
-	if (frameCount%10 === 0) globals.fps = frameRate();
+	if (frameCount%60 === 0) globals.fps = frameRate();
 }
 
 function windowResized() {
@@ -88,19 +87,18 @@ function drawFps() {
 }
 
 function updatePan() {
-  if (keyIsDown(RIGHT_ARROW) || keyIsDown(68)) {
-    globals.gui.nav.pan.pos.x -= globals.gui.nav.pan.kbSpeed;
-  } 
-	if (keyIsDown(LEFT_ARROW) || keyIsDown(65)) {
-    globals.gui.nav.pan.pos.x += globals.gui.nav.pan.kbSpeed;
-  } 
-	if (keyIsDown(UP_ARROW) || keyIsDown(87)) {
+	if (keyIsDown(UP_ARROW) || keyIsDown("w")) {
     globals.gui.nav.pan.pos.y += globals.gui.nav.pan.kbSpeed;
-  } 
-	if (keyIsDown(DOWN_ARROW) || keyIsDown(83)) {
-    globals.gui.nav.pan.pos.y -= globals.gui.nav.pan.kbSpeed;
   }
-  
+	if (keyIsDown(LEFT_ARROW) || keyIsDown("a")) {
+    globals.gui.nav.pan.pos.x += globals.gui.nav.pan.kbSpeed;
+	}
+	if (keyIsDown(DOWN_ARROW) || keyIsDown("s")) {
+		globals.gui.nav.pan.pos.y -= globals.gui.nav.pan.kbSpeed;
+	}
+  if (keyIsDown(RIGHT_ARROW) || keyIsDown("d")) {
+    globals.gui.nav.pan.pos.x -= globals.gui.nav.pan.kbSpeed;
+  }
   if (mouseIsPressed && mouseButton.right) {
 		globals.gui.nav.pan.pos.x += mouseX - pmouseX;
 		globals.gui.nav.pan.pos.y += mouseY - pmouseY;
