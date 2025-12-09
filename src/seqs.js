@@ -21,9 +21,9 @@ function loadSeqs(file) {
 			const header = lines[0];
 			const alignment = lines.slice(1).join("");
 			globals.sequences.push(new Sequence(header, alignment));
-			globals.gui.buttons.loadSeqs.filename = file.name;
-			globals.gui.buttons.loadTree.enabled = true;
-			globals.gui.buttons.loadTree.input.elt.hidden = false;
+			globals.gui.buttons.fileInput.loadSeqs.filename = file.name;
+			globals.gui.buttons.fileInput.loadTree.enabled = true;
+			globals.gui.buttons.fileInput.loadTree.input.elt.hidden = false;
 		}
 	});
 }

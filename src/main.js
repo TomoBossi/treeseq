@@ -7,8 +7,8 @@ async function setup() {
 	globals.gui.fonts.julia = await loadFont("assets/fonts/JuliaMonoRegular.ttf");
 	globals.gui.fonts.alatsi = await loadFont("assets/fonts/AlatsiRegular.ttf");
 	globals.gui.fonts.monofonto = await loadFont("assets/fonts/Monofonto.otf");
-	setupFileInputButton(globals.gui.buttons.loadSeqs, loadSeqs);
-	setupFileInputButton(globals.gui.buttons.loadTree, loadTree);
+	setupFileInputButton(globals.gui.buttons.fileInput.loadSeqs, loadSeqs);
+	setupFileInputButton(globals.gui.buttons.fileInput.loadTree, loadTree);
 }
 
 function draw() {
@@ -45,8 +45,15 @@ function drawTree(node, pos) {
 }
 
 function drawButtons() {
-	drawButton(globals.gui.buttons.loadSeqs);
-	drawButton(globals.gui.buttons.loadTree);
+	drawFileInputButton(globals.gui.buttons.fileInput.loadSeqs);
+	drawFileInputButton(globals.gui.buttons.fileInput.loadTree);
+	drawButton(globals.gui.buttons.interaction.recenter);
+}
+
+function drawFileInputButton(button) {
+	drawButton(button);
+	fill(globals.gui.colors.button.fontFillDisabled);
+	text(button.filename, button.pos.x + button.size.x + 5, button.pos.y + button.size.y/1.375);
 }
 
 function drawButton(button) {
@@ -60,6 +67,7 @@ function drawButton(button) {
 		if (mouseIn(button.pos, button.size)) {
 			fill(globals.gui.colors.button.fillHover);
 			stroke(globals.gui.colors.button.strokeHover);
+			cursor(HAND);
 		}
 	} else {
 		fill(globals.gui.colors.button.fillDisabled);
@@ -72,9 +80,7 @@ function drawButton(button) {
 	} else {
 		fill(globals.gui.colors.button.fontFillDisabled);
 	}
-	text(button.label, button.pos.x + 5, button.pos.y + button.size.y/1.375)
-	fill(globals.gui.colors.button.fontFillDisabled);
-	text(button.filename, button.pos.x + button.size.x + 5, button.pos.y + button.size.y/1.375)
+	text(button.label, button.pos.x + 5, button.pos.y + button.size.y/1.375);
 }
 
 function drawFps() {
@@ -87,20 +93,39 @@ function drawFps() {
 }
 
 function updatePan() {
-	if (keyIsDown(UP_ARROW) || keyIsDown("w")) {
-    globals.gui.nav.pan.pos.y += globals.gui.nav.pan.kbSpeed;
-  }
-	if (keyIsDown(LEFT_ARROW) || keyIsDown("a")) {
-    globals.gui.nav.pan.pos.x += globals.gui.nav.pan.kbSpeed;
+	if (globals.tree) {
+		if (keyIsDown(UP_ARROW) || keyIsDown("w")) {
+			globals.gui.nav.pan.pos.y += globals.gui.nav.pan.kbSpeed;
+		}
+		if (keyIsDown(LEFT_ARROW) || keyIsDown("a")) {
+			globals.gui.nav.pan.pos.x += globals.gui.nav.pan.kbSpeed;
+		}
+		if (keyIsDown(DOWN_ARROW) || keyIsDown("s")) {
+			globals.gui.nav.pan.pos.y -= globals.gui.nav.pan.kbSpeed;
+		}
+		if (keyIsDown(RIGHT_ARROW) || keyIsDown("d")) {
+			globals.gui.nav.pan.pos.x -= globals.gui.nav.pan.kbSpeed;
+		}
+		if (mouseIsPressed && mouseButton.right) {
+			globals.gui.nav.pan.pos.x += mouseX - pmouseX;
+			globals.gui.nav.pan.pos.y += mouseY - pmouseY;
+		}
+		globals.gui.buttons.interaction.recenter.enabled = globals.gui.nav.pan.pos.x !== 0 || globals.gui.nav.pan.pos.y !== 0;
 	}
-	if (keyIsDown(DOWN_ARROW) || keyIsDown("s")) {
-		globals.gui.nav.pan.pos.y -= globals.gui.nav.pan.kbSpeed;
+}
+
+function mousePressed() {
+	for (let button of Object.values(globals.gui.buttons.interaction)) {
+		if (mouseIn(button.pos, button.size)) {
+			button.handler();
+		}
 	}
-  if (keyIsDown(RIGHT_ARROW) || keyIsDown("d")) {
-    globals.gui.nav.pan.pos.x -= globals.gui.nav.pan.kbSpeed;
-  }
-  if (mouseIsPressed && mouseButton.right) {
-		globals.gui.nav.pan.pos.x += mouseX - pmouseX;
-		globals.gui.nav.pan.pos.y += mouseY - pmouseY;
-  }
+}
+
+function keyPressed() {
+	for (let button of Object.values(globals.gui.buttons.interaction)) {
+		if (key === button.shortcut) {
+			button.handler();
+		}
+	}
 }

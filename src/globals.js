@@ -13,7 +13,8 @@ let globals = {
 					y: 0
 				},
 				kbSpeed: 10
-			}
+			},
+			zoom: 1.0
 		},
 		tree: {
 			leafSeparation: 20,
@@ -21,24 +22,36 @@ let globals = {
 			yScale: 1
 		},
 		buttons: {
-			loadSeqs: {
-				label: "1.Load FASTA Alignment",
-				input: null,
-				filename: "",
-				pos: {x: 10, y: 10},
-				size: {x: 160, y: 20},
-				accept: ".fasta, .fas, .fa, .aln, .txt",
-				enabled: true
+			fileInput: {
+				loadSeqs: {
+					label: "1.Load FASTA Alignment",
+					input: null,
+					filename: "",
+					pos: {x: 10, y: 10},
+					size: {x: 160, y: 20},
+					accept: ".fasta, .fas, .fa, .aln, .txt",
+					enabled: true
+				},
+				loadTree: {
+					label: "2.Load Newick Tree",
+					input: null,
+					filename: "",
+					pos: {x: 10, y: 40},
+					size: {x: 160, y: 20},
+					accept: ".newick, .nwk, .tree, .txt",
+					enabled: false
+				}
 			},
-			loadTree: {
-				label: "2.Load Newick Tree",
-				input: null,
-				filename: "",
-				pos: {x: 10, y: 40},
-				size: {x: 160, y: 20},
-				accept: ".newick, .nwk, .tree, .txt",
-				enabled: false
-			}
+			interaction: {
+				recenter: {
+					label: "Recenter(R)",
+					shortcut: "r",
+					handler: recenter,
+					pos: {x: 10, y: 70},
+					size: {x: 160, y: 20},
+					enabled: false
+				}
+			},
 		},
 		fonts: {
 			julia: null,
@@ -96,4 +109,10 @@ function mouseIn(pos, size, mode="CORNER") {
 
 function resetCursor() {
 	globals.gui.cursor = "default";
+}
+
+function recenter() {
+	globals.gui.nav.zoom = 1.0;
+	globals.gui.nav.pan.pos.x = 0;
+	globals.gui.nav.pan.pos.y = 0;
 }

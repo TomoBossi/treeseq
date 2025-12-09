@@ -118,11 +118,12 @@ class Tree {
 
 function loadTree(file) {
 	loadFile(file, (e) => {
+		recenter();
 		globals.tree = Tree.fromNewick(e.target.result);
 		const maxHeight = 0.8*height;
 		const realScale = globals.tree.root.size()*globals.gui.tree.leafSeparation;
 		globals.gui.tree.yScale = realScale > maxHeight ? maxHeight/realScale : 1;
 		globals.gui.tree.xScale = 0.8*width/globals.tree.root.maxEdgeLength();
-		globals.gui.buttons.loadTree.filename = file.name;
+		globals.gui.buttons.fileInput.loadTree.filename = file.name;
 	});
 }
